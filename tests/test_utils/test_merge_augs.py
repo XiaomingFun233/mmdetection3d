@@ -8,7 +8,7 @@ from mmdet3d.core.bbox import DepthInstance3DBoxes
 
 
 def test_merge_aug_bboxes_3d():
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         pytest.skip('test requires GPU and torch+cuda')
     img_meta_0 = dict(
         pcd_horizontal_flip=False,
@@ -28,11 +28,11 @@ def test_merge_aug_bboxes_3d():
             [[1.0473, 4.1687, -1.2317, 2.3021, 1.8876, 1.9696, 1.6956],
              [2.5831, 4.8117, -1.2733, 0.5852, 0.8832, 0.9733, 1.6500],
              [-1.0864, 1.9045, -1.2000, 0.7128, 1.5631, 2.1045, 0.1022]],
-            device='cuda'))
-    labels_3d = torch.tensor([0, 7, 6], device='cuda')
-    scores_3d_1 = torch.tensor([0.3, 0.6, 0.9], device='cuda')
-    scores_3d_2 = torch.tensor([0.2, 0.5, 0.8], device='cuda')
-    scores_3d_3 = torch.tensor([0.1, 0.4, 0.7], device='cuda')
+            device='musa'))
+    labels_3d = torch.tensor([0, 7, 6], device='musa')
+    scores_3d_1 = torch.tensor([0.3, 0.6, 0.9], device='musa')
+    scores_3d_2 = torch.tensor([0.2, 0.5, 0.8], device='musa')
+    scores_3d_3 = torch.tensor([0.1, 0.4, 0.7], device='musa')
     aug_result_1 = dict(
         boxes_3d=boxes_3d, labels_3d=labels_3d, scores_3d=scores_3d_1)
     aug_result_2 = dict(

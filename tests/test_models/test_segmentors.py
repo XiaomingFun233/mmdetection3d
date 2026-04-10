@@ -52,17 +52,17 @@ def _get_segmentor_cfg(fname):
 
 
 def test_pointnet2_ssg():
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         pytest.skip('test requires GPU and torch+cuda')
 
     set_random_seed(0, True)
     pn2_ssg_cfg = _get_segmentor_cfg(
         'pointnet2/pointnet2_ssg_16x2_cosine_200e_scannet_seg-3d-20class.py')
     pn2_ssg_cfg.test_cfg.num_points = 32
-    self = build_segmentor(pn2_ssg_cfg).cuda()
-    points = [torch.rand(1024, 6).float().cuda() for _ in range(2)]
+    self = build_segmentor(pn2_ssg_cfg).musa()
+    points = [torch.rand(1024, 6).float().musa() for _ in range(2)]
     img_metas = [dict(), dict()]
-    gt_masks = [torch.randint(0, 20, (1024, )).long().cuda() for _ in range(2)]
+    gt_masks = [torch.randint(0, 20, (1024, )).long().musa() for _ in range(2)]
 
     # test forward_train
     losses = self.forward_train(points, img_metas, gt_masks)
@@ -85,8 +85,8 @@ def test_pointnet2_ssg():
     self.eval()
     with torch.no_grad():
         scene_points = [
-            torch.randn(500, 6).float().cuda() * 3.0,
-            torch.randn(200, 6).float().cuda() * 2.5
+            torch.randn(500, 6).float().musa() * 3.0,
+            torch.randn(200, 6).float().musa() * 2.5
         ]
         results = self.simple_test(scene_points, img_metas)
         assert results[0]['semantic_mask'].shape == torch.Size([500])
@@ -102,8 +102,8 @@ def test_pointnet2_ssg():
     # test aug_test
     with torch.no_grad():
         scene_points = [
-            torch.randn(2, 500, 6).float().cuda() * 3.0,
-            torch.randn(2, 200, 6).float().cuda() * 2.5
+            torch.randn(2, 500, 6).float().musa() * 3.0,
+            torch.randn(2, 200, 6).float().musa() * 2.5
         ]
         img_metas = [[dict(), dict()], [dict(), dict()]]
         results = self.aug_test(scene_points, img_metas)
@@ -119,17 +119,17 @@ def test_pointnet2_ssg():
 
 
 def test_pointnet2_msg():
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         pytest.skip('test requires GPU and torch+cuda')
 
     set_random_seed(0, True)
     pn2_msg_cfg = _get_segmentor_cfg(
         'pointnet2/pointnet2_msg_16x2_cosine_250e_scannet_seg-3d-20class.py')
     pn2_msg_cfg.test_cfg.num_points = 32
-    self = build_segmentor(pn2_msg_cfg).cuda()
-    points = [torch.rand(1024, 6).float().cuda() for _ in range(2)]
+    self = build_segmentor(pn2_msg_cfg).musa()
+    points = [torch.rand(1024, 6).float().musa() for _ in range(2)]
     img_metas = [dict(), dict()]
-    gt_masks = [torch.randint(0, 20, (1024, )).long().cuda() for _ in range(2)]
+    gt_masks = [torch.randint(0, 20, (1024, )).long().musa() for _ in range(2)]
 
     # test forward_train
     losses = self.forward_train(points, img_metas, gt_masks)
@@ -144,8 +144,8 @@ def test_pointnet2_msg():
     self.eval()
     with torch.no_grad():
         scene_points = [
-            torch.randn(500, 6).float().cuda() * 3.0,
-            torch.randn(200, 6).float().cuda() * 2.5
+            torch.randn(500, 6).float().musa() * 3.0,
+            torch.randn(200, 6).float().musa() * 2.5
         ]
         results = self.simple_test(scene_points, img_metas)
         assert results[0]['semantic_mask'].shape == torch.Size([500])
@@ -154,8 +154,8 @@ def test_pointnet2_msg():
     # test aug_test
     with torch.no_grad():
         scene_points = [
-            torch.randn(2, 500, 6).float().cuda() * 3.0,
-            torch.randn(2, 200, 6).float().cuda() * 2.5
+            torch.randn(2, 500, 6).float().musa() * 3.0,
+            torch.randn(2, 200, 6).float().musa() * 2.5
         ]
         img_metas = [[dict(), dict()], [dict(), dict()]]
         results = self.aug_test(scene_points, img_metas)
@@ -164,7 +164,7 @@ def test_pointnet2_msg():
 
 
 def test_paconv_ssg():
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         pytest.skip('test requires GPU and torch+cuda')
 
     set_random_seed(0, True)
@@ -173,10 +173,10 @@ def test_paconv_ssg():
     # for GPU memory consideration
     paconv_ssg_cfg.backbone.num_points = (256, 64, 16, 4)
     paconv_ssg_cfg.test_cfg.num_points = 32
-    self = build_segmentor(paconv_ssg_cfg).cuda()
-    points = [torch.rand(1024, 9).float().cuda() for _ in range(2)]
+    self = build_segmentor(paconv_ssg_cfg).musa()
+    points = [torch.rand(1024, 9).float().musa() for _ in range(2)]
     img_metas = [dict(), dict()]
-    gt_masks = [torch.randint(0, 13, (1024, )).long().cuda() for _ in range(2)]
+    gt_masks = [torch.randint(0, 13, (1024, )).long().musa() for _ in range(2)]
 
     # test forward_train
     losses = self.forward_train(points, img_metas, gt_masks)
@@ -202,8 +202,8 @@ def test_paconv_ssg():
     self.eval()
     with torch.no_grad():
         scene_points = [
-            torch.randn(200, 6).float().cuda() * 3.0,
-            torch.randn(100, 6).float().cuda() * 2.5
+            torch.randn(200, 6).float().musa() * 3.0,
+            torch.randn(100, 6).float().musa() * 2.5
         ]
         results = self.simple_test(scene_points, img_metas)
         assert results[0]['semantic_mask'].shape == torch.Size([200])
@@ -219,8 +219,8 @@ def test_paconv_ssg():
     # test aug_test
     with torch.no_grad():
         scene_points = [
-            torch.randn(2, 200, 6).float().cuda() * 3.0,
-            torch.randn(2, 100, 6).float().cuda() * 2.5
+            torch.randn(2, 200, 6).float().musa() * 3.0,
+            torch.randn(2, 100, 6).float().musa() * 2.5
         ]
         img_metas = [[dict(), dict()], [dict(), dict()]]
         results = self.aug_test(scene_points, img_metas)
@@ -236,7 +236,7 @@ def test_paconv_ssg():
 
 
 def test_paconv_cuda_ssg():
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         pytest.skip('test requires GPU and torch+cuda')
 
     set_random_seed(0, True)
@@ -245,10 +245,10 @@ def test_paconv_cuda_ssg():
     # for GPU memory consideration
     paconv_cuda_ssg_cfg.backbone.num_points = (256, 64, 16, 4)
     paconv_cuda_ssg_cfg.test_cfg.num_points = 32
-    self = build_segmentor(paconv_cuda_ssg_cfg).cuda()
-    points = [torch.rand(1024, 9).float().cuda() for _ in range(2)]
+    self = build_segmentor(paconv_cuda_ssg_cfg).musa()
+    points = [torch.rand(1024, 9).float().musa() for _ in range(2)]
     img_metas = [dict(), dict()]
-    gt_masks = [torch.randint(0, 13, (1024, )).long().cuda() for _ in range(2)]
+    gt_masks = [torch.randint(0, 13, (1024, )).long().musa() for _ in range(2)]
 
     # test forward_train
     losses = self.forward_train(points, img_metas, gt_masks)
@@ -274,8 +274,8 @@ def test_paconv_cuda_ssg():
     self.eval()
     with torch.no_grad():
         scene_points = [
-            torch.randn(200, 6).float().cuda() * 3.0,
-            torch.randn(100, 6).float().cuda() * 2.5
+            torch.randn(200, 6).float().musa() * 3.0,
+            torch.randn(100, 6).float().musa() * 2.5
         ]
         results = self.simple_test(scene_points, img_metas)
         assert results[0]['semantic_mask'].shape == torch.Size([200])
@@ -291,8 +291,8 @@ def test_paconv_cuda_ssg():
     # test aug_test
     with torch.no_grad():
         scene_points = [
-            torch.randn(2, 200, 6).float().cuda() * 3.0,
-            torch.randn(2, 100, 6).float().cuda() * 2.5
+            torch.randn(2, 200, 6).float().musa() * 3.0,
+            torch.randn(2, 100, 6).float().musa() * 2.5
         ]
         img_metas = [[dict(), dict()], [dict(), dict()]]
         results = self.aug_test(scene_points, img_metas)
@@ -308,17 +308,17 @@ def test_paconv_cuda_ssg():
 
 
 def test_dgcnn():
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         pytest.skip('test requires GPU and torch+cuda')
 
     set_random_seed(0, True)
     dgcnn_cfg = _get_segmentor_cfg(
         'dgcnn/dgcnn_32x4_cosine_100e_s3dis_seg-3d-13class.py')
     dgcnn_cfg.test_cfg.num_points = 32
-    self = build_segmentor(dgcnn_cfg).cuda()
-    points = [torch.rand(4096, 9).float().cuda() for _ in range(2)]
+    self = build_segmentor(dgcnn_cfg).musa()
+    points = [torch.rand(4096, 9).float().musa() for _ in range(2)]
     img_metas = [dict(), dict()]
-    gt_masks = [torch.randint(0, 13, (4096, )).long().cuda() for _ in range(2)]
+    gt_masks = [torch.randint(0, 13, (4096, )).long().musa() for _ in range(2)]
 
     # test forward_train
     losses = self.forward_train(points, img_metas, gt_masks)
@@ -333,8 +333,8 @@ def test_dgcnn():
     self.eval()
     with torch.no_grad():
         scene_points = [
-            torch.randn(500, 6).float().cuda() * 3.0,
-            torch.randn(200, 6).float().cuda() * 2.5
+            torch.randn(500, 6).float().musa() * 3.0,
+            torch.randn(200, 6).float().musa() * 2.5
         ]
         results = self.simple_test(scene_points, img_metas)
         assert results[0]['semantic_mask'].shape == torch.Size([500])
@@ -343,8 +343,8 @@ def test_dgcnn():
     # test aug_test
     with torch.no_grad():
         scene_points = [
-            torch.randn(2, 500, 6).float().cuda() * 3.0,
-            torch.randn(2, 200, 6).float().cuda() * 2.5
+            torch.randn(2, 500, 6).float().musa() * 3.0,
+            torch.randn(2, 200, 6).float().musa() * 2.5
         ]
         img_metas = [[dict(), dict()], [dict(), dict()]]
         results = self.aug_test(scene_points, img_metas)

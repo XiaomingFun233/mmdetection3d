@@ -364,7 +364,7 @@ class SparseEncoderSASSD(SparseEncoder):
             pts_labels.append(pts_label)
             center_offsets.append(center_offset)
 
-        center_offsets = torch.cat(center_offsets).cuda()
+        center_offsets = torch.cat(center_offsets).musa()
         pts_labels = torch.cat(pts_labels).to(center_offsets.device)
 
         return pts_labels, center_offsets
@@ -388,7 +388,7 @@ class SparseEncoderSASSD(SparseEncoder):
         """
         boxes_num = len(boxes)
         pts_num = len(points)
-        points = points.cuda()
+        points = points.musa()
         boxes = boxes.to(points.device)
 
         box_idxs_of_pts = points_in_boxes_all(points[None, ...], boxes[None,

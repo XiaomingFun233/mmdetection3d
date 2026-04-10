@@ -48,19 +48,19 @@ def test_centerpoint_fpn():
 
 
 def test_outdoor_imvoxel_neck():
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         pytest.skip('test requires GPU and torch+cuda')
 
     neck_cfg = dict(
         type='OutdoorImVoxelNeck', in_channels=64, out_channels=256)
-    neck = build_neck(neck_cfg).cuda()
-    inputs = torch.rand([1, 64, 216, 248, 12], device='cuda')
+    neck = build_neck(neck_cfg).musa()
+    inputs = torch.rand([1, 64, 216, 248, 12], device='musa')
     outputs = neck(inputs)
     assert outputs[0].shape == (1, 256, 248, 216)
 
 
 def test_indoor_imvoxel_neck():
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         pytest.skip('test requires GPU and torch+cuda')
 
     neck_cfg = dict(
@@ -68,8 +68,8 @@ def test_indoor_imvoxel_neck():
         in_channels=64,
         out_channels=256,
         n_blocks=[1, 1, 1])
-    neck = build_neck(neck_cfg).cuda()
-    inputs = torch.rand([1, 64, 40, 40, 16], device='cuda')
+    neck = build_neck(neck_cfg).musa()
+    inputs = torch.rand([1, 64, 40, 40, 16], device='musa')
     outputs = neck(inputs)
     assert len(outputs) == 3
     assert outputs[0].shape == (1, 256, 40, 40, 16)
@@ -78,7 +78,7 @@ def test_indoor_imvoxel_neck():
 
 
 def test_fp_neck():
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         pytest.skip()
 
     xyzs = [16384, 4096, 1024, 256, 64]
@@ -98,10 +98,10 @@ def test_fp_neck():
     neck = build_neck(neck_cfg)
     neck.init_weights()
 
-    if torch.cuda.is_available():
-        sa_xyz = [x.cuda() for x in sa_xyz]
-        sa_features = [x.cuda() for x in sa_features]
-        neck.cuda()
+    if torch.musa.is_available():
+        sa_xyz = [x.musa() for x in sa_xyz]
+        sa_features = [x.musa() for x in sa_features]
+        neck.musa()
 
     feats_sa = {'sa_xyz': sa_xyz, 'sa_features': sa_features}
     outputs = neck(feats_sa)
@@ -116,7 +116,7 @@ def test_dla_neck():
     in_channels = [16, 32, 64, 128, 256, 512]
     feat_sizes = [s // 2**i for i in range(6)]  # [32, 16, 8, 4, 2, 1]
 
-    if torch.cuda.is_available():
+    if torch.musa.is_available():
         # Test DLA Neck with DCNv2 on GPU
         neck_cfg = dict(
             type='DLANeck',
@@ -126,9 +126,9 @@ def test_dla_neck():
             norm_cfg=dict(type='GN', num_groups=32))
         neck = build_neck(neck_cfg)
         neck.init_weights()
-        neck.cuda()
+        neck.musa()
         feats = [
-            torch.rand(4, in_channels[i], feat_sizes[i], feat_sizes[i]).cuda()
+            torch.rand(4, in_channels[i], feat_sizes[i], feat_sizes[i]).musa()
             for i in range(len(in_channels))
         ]
         outputs = neck(feats)
@@ -195,9 +195,9 @@ def test_lss_view_transformer():
     neck = build_neck(neck_cfg)
     neck.init_weights()
 
-    if torch.cuda.is_available():
-        inputs = tuple([item.cuda() for item in inputs])
-        neck = neck.cuda()
+    if torch.musa.is_available():
+        inputs = tuple([item.musa() for item in inputs])
+        neck = neck.musa()
 
     # for naive lift-splat-shoot view transformer
     feats_bev = neck(inputs)

@@ -26,7 +26,7 @@ def test_paconv():
 
 
 def test_paconv_cuda():
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         pytest.skip()
     B = 2
     in_channels = 6
@@ -35,11 +35,11 @@ def test_paconv_cuda():
     npoint = 4
     K = 3
     num_kernels = 4
-    points_xyz = torch.randn(B, 3, npoint, K).float().cuda()
-    features = torch.randn(B, in_channels, N).float().cuda()
-    points_idx = torch.randint(0, N, (B, npoint, K)).long().cuda()
+    points_xyz = torch.randn(B, 3, npoint, K).float().musa()
+    features = torch.randn(B, in_channels, N).float().musa()
+    points_idx = torch.randint(0, N, (B, npoint, K)).long().musa()
 
-    paconv = PAConvCUDA(in_channels, out_channels, num_kernels).cuda()
+    paconv = PAConvCUDA(in_channels, out_channels, num_kernels).musa()
     assert paconv.weight_bank.shape == torch.Size(
         [in_channels * 2, out_channels * num_kernels])
 

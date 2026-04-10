@@ -8,7 +8,7 @@ from mmdet3d.models.builder import build_head
 
 
 def test_dgcnn_decode_head_loss():
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         pytest.skip('test requires GPU and torch+cuda')
     dgcnn_decode_head_cfg = dict(
         type='DGCNNHead',
@@ -27,7 +27,7 @@ def test_dgcnn_decode_head_loss():
         ignore_index=13)
 
     self = build_head(dgcnn_decode_head_cfg)
-    self.cuda()
+    self.musa()
     assert isinstance(self.conv_seg, torch.nn.Conv1d)
     assert self.conv_seg.in_channels == 256
     assert self.conv_seg.out_channels == 13
@@ -41,13 +41,13 @@ def test_dgcnn_decode_head_loss():
     assert self.pre_seg_conv.bn.num_features == 256
 
     # test forward
-    fa_points = torch.rand(2, 4096, 1024).float().cuda()
+    fa_points = torch.rand(2, 4096, 1024).float().musa()
     input_dict = dict(fa_points=fa_points)
     seg_logits = self(input_dict)
     assert seg_logits.shape == torch.Size([2, 13, 4096])
 
     # test loss
-    pts_semantic_mask = torch.randint(0, 13, (2, 4096)).long().cuda()
+    pts_semantic_mask = torch.randint(0, 13, (2, 4096)).long().musa()
     losses = self.losses(seg_logits, pts_semantic_mask)
     assert losses['loss_sem_seg'].item() > 0
 
@@ -63,6 +63,6 @@ def test_dgcnn_decode_head_loss():
         class_weight=np.random.rand(13),
         loss_weight=1.0)
     self = build_head(dgcnn_decode_head_cfg)
-    self.cuda()
+    self.musa()
     losses = self.losses(seg_logits, pts_semantic_mask)
     assert losses['loss_sem_seg'].item() > 0

@@ -5,7 +5,7 @@ import torch
 
 
 def test_dgcnn_gf_module():
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         pytest.skip()
     from mmdet3d.ops import DGCNNGFModule
 
@@ -16,7 +16,7 @@ def test_dgcnn_gf_module():
         radius=None,
         norm_cfg=dict(type='BN2d'),
         act_cfg=dict(type='ReLU'),
-        pool_mode='max').cuda()
+        pool_mode='max').musa()
 
     assert self.mlps[0].layer0.conv.in_channels == 18
     assert self.mlps[0].layer0.conv.out_channels == 64
@@ -24,7 +24,7 @@ def test_dgcnn_gf_module():
     xyz = np.fromfile('tests/data/sunrgbd/points/000001.bin', np.float32)
 
     # (B, N, C)
-    xyz = torch.from_numpy(xyz).view(1, -1, 3).cuda()
+    xyz = torch.from_numpy(xyz).view(1, -1, 3).musa()
     points = xyz.repeat([1, 1, 3])
 
     # test forward
@@ -40,7 +40,7 @@ def test_dgcnn_gf_module():
         radius=None,
         norm_cfg=dict(type='BN2d'),
         act_cfg=dict(type='ReLU'),
-        pool_mode='max').cuda()
+        pool_mode='max').musa()
 
     # test forward
     new_points = self(xyz)
@@ -54,30 +54,30 @@ def test_dgcnn_gf_module():
         radius=0.2,
         norm_cfg=dict(type='BN2d'),
         act_cfg=dict(type='ReLU'),
-        pool_mode='max').cuda()
+        pool_mode='max').musa()
 
 
 def test_dgcnn_fa_module():
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         pytest.skip()
     from mmdet3d.ops import DGCNNFAModule
 
-    self = DGCNNFAModule(mlp_channels=[24, 16]).cuda()
+    self = DGCNNFAModule(mlp_channels=[24, 16]).musa()
     assert self.mlps.layer0.conv.in_channels == 24
     assert self.mlps.layer0.conv.out_channels == 16
 
-    points = [torch.rand(1, 200, 12).float().cuda() for _ in range(3)]
+    points = [torch.rand(1, 200, 12).float().musa() for _ in range(3)]
 
     fa_points = self(points)
     assert fa_points.shape == torch.Size([1, 200, 40])
 
 
 def test_dgcnn_fp_module():
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         pytest.skip()
     from mmdet3d.ops import DGCNNFPModule
 
-    self = DGCNNFPModule(mlp_channels=[24, 16]).cuda()
+    self = DGCNNFPModule(mlp_channels=[24, 16]).musa()
     assert self.mlps.layer0.conv.in_channels == 24
     assert self.mlps.layer0.conv.out_channels == 16
 
@@ -85,8 +85,8 @@ def test_dgcnn_fp_module():
                       np.float32).reshape((-1, 6))
 
     # (B, N, 3)
-    xyz = torch.from_numpy(xyz).view(1, -1, 3).cuda()
-    points = xyz.repeat([1, 1, 8]).cuda()
+    xyz = torch.from_numpy(xyz).view(1, -1, 3).musa()
+    points = xyz.repeat([1, 1, 8]).musa()
 
     fp_points = self(points)
     assert fp_points.shape == torch.Size([1, 200, 16])

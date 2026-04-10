@@ -86,7 +86,7 @@ class Anchor3DRangeGenerator(object):
         """int: Number of feature levels that the generator is applied to."""
         return len(self.scales)
 
-    def grid_anchors(self, featmap_sizes, device='cuda'):
+    def grid_anchors(self, featmap_sizes, device='musa'):
         """Generate grid anchors in multiple feature levels.
 
         Args:
@@ -112,7 +112,7 @@ class Anchor3DRangeGenerator(object):
             multi_level_anchors.append(anchors)
         return multi_level_anchors
 
-    def single_level_grid_anchors(self, featmap_size, scale, device='cuda'):
+    def single_level_grid_anchors(self, featmap_size, scale, device='musa'):
         """Generate grid anchors of a single level feature map.
 
         This function is usually called by method ``self.grid_anchors``.
@@ -158,7 +158,7 @@ class Anchor3DRangeGenerator(object):
                              scale=1,
                              sizes=[[3.9, 1.6, 1.56]],
                              rotations=[0, 1.5707963],
-                             device='cuda'):
+                             device='musa'):
         """Generate anchors in a single range.
 
         Args:
@@ -258,7 +258,7 @@ class AlignedAnchor3DRangeGenerator(Anchor3DRangeGenerator):
                              scale,
                              sizes=[[3.9, 1.6, 1.56]],
                              rotations=[0, 1.5707963],
-                             device='cuda'):
+                             device='musa'):
         """Generate anchors in a single range.
 
         Args:
@@ -357,7 +357,7 @@ class AlignedAnchor3DRangeGeneratorPerCls(AlignedAnchor3DRangeGenerator):
         assert len(self.scales) == 1, 'Multi-scale feature map levels are' + \
             ' not supported currently in this kind of anchor generator.'
 
-    def grid_anchors(self, featmap_sizes, device='cuda'):
+    def grid_anchors(self, featmap_sizes, device='musa'):
         """Generate grid anchors in multiple feature levels.
 
         Args:
@@ -379,7 +379,7 @@ class AlignedAnchor3DRangeGeneratorPerCls(AlignedAnchor3DRangeGenerator):
         multi_level_anchors.append(anchors)
         return multi_level_anchors
 
-    def multi_cls_grid_anchors(self, featmap_sizes, scale, device='cuda'):
+    def multi_cls_grid_anchors(self, featmap_sizes, scale, device='musa'):
         """Generate grid anchors of a single level feature map for multi-class
         with different feature map sizes.
 
