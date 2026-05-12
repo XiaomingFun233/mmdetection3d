@@ -50,6 +50,24 @@ MMDeploy has supported some MMDetection3d model deployment.
 
 Documentation: https://mmdetection3d.readthedocs.io/
 
+## Install This MUSA Version
+
+Use this branch when the target image already has the required runtime stack
+installed, including `torch`, `torch_musa`, MUSA-enabled `mmcv-full`, and the
+matching MUSA-adapted `mmdet`. Install only this source tree without installing
+or upgrading any third-party dependencies:
+
+```bash
+cd /home/repositories/mmdet3d
+python -m pip install -e . --no-deps --no-build-isolation
+```
+
+Verify the installation:
+
+```bash
+python -c "import mmdet3d; print(mmdet3d.__version__)"
+```
+
 ## Introduction
 
 English | [简体中文](README_zh-CN.md)
